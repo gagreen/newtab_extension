@@ -264,8 +264,14 @@
     return !!(def && def.multi);
   }
 
+  // multi 모듈 타입별 카드 생성기 (notes.js, image.js가 layout.js보다 먼저 로드됨)
+  function createCard(id) {
+    const factory = { notes: window.NotesModule, image: window.ImageModule }[moduleBaseId(id)];
+    return factory.createCard(id);
+  }
+
   async function removeInstance(id) {
-    if (!confirm("이 메모를 삭제할까요? 내용도 함께 삭제됩니다.")) return;
+    if (!confirm("이 카드를 삭제할까요? 내용도 함께 삭제됩니다.")) return;
     const el = container.querySelector(`[data-module="${CSS.escape(id)}"]`);
     config = config.filter((m) => m.id !== id);
     if (el) el.remove();
@@ -274,10 +280,10 @@
     persist();
   }
 
-  function addNoteInstance() {
-    const id = genInstanceId("notes");
+  function addInstance(baseId) {
+    const id = genInstanceId(baseId);
     config.push({ id, enabled: true });
-    const el = window.NotesModule.createCard(id);
+    const el = createCard(id);
     container.insertBefore(el, addTile);
     setupBlock(el);
     applyLayout();
@@ -389,35 +395,38 @@
       addMenu.appendChild(item);
     });
 
-    const notesDef = MODULE_DEFS.notes;
-    // 메모는 숨기기/보이기가 아니라 항상 새 인스턴스를 추가하는 방식입니다.
-    // "보관된 메모" 섹션보다 먼저 넣어야 보관 목록의 일부로 보이지 않습니다.
-    const addNotesItem = document.createElement("button");
-    addNotesItem.type = "button";
-    addNotesItem.className = "module-add-option";
-    addNotesItem.innerHTML = `<span class="module-add-icon">${notesDef.icon}</span>${notesDef.name}`;
-    addNotesItem.addEventListener("click", () => {
-      addNoteInstance();
-      addMenu.hidden = true;
+    // 메모·이미지 같은 multi 모듈은 숨기기/보이기가 아니라 항상 새 인스턴스를 추가하는 방식입니다.
+    // "보관됨" 섹션보다 먼저 넣어야 보관 목록의 일부로 보이지 않습니다.
+    Object.entries(MODULE_DEFS).forEach(([baseId, def]) => {
+      if (!def.multi) return;
+      const addItem = document.createElement("button");
+      addItem.type = "button";
+      addItem.className = "module-add-option";
+      addItem.innerHTML = `<span class="module-add-icon">${def.icon}</span>${def.name}`;
+      addItem.addEventListener("click", () => {
+        addInstance(baseId);
+        addMenu.hidden = true;
+      });
+      addMenu.appendChild(addItem);
     });
-    addMenu.appendChild(addNotesItem);
 
     const archived = config.filter((m) => !m.enabled && isMultiInstance(m.id));
     if (archived.length) {
       const label = document.createElement("div");
       label.className = "module-add-label";
-      label.textContent = "보관된 메모";
+      label.textContent = "보관됨";
       addMenu.appendChild(label);
     }
     archived.forEach((entry) => {
+      const def = MODULE_DEFS[moduleBaseId(entry.id)];
       const card = container.querySelector(`[data-module="${CSS.escape(entry.id)}"]`);
       const item = document.createElement("button");
       item.type = "button";
       item.className = "module-add-option";
-      item.innerHTML = `<span class="module-add-icon">${notesDef.icon}</span><span class="module-add-name"></span>`;
+      item.innerHTML = `<span class="module-add-icon">${def.icon}</span><span class="module-add-name"></span>`;
       // 제목은 사용자 입력이므로 textContent로만 넣습니다.
       item.querySelector(".module-add-name").textContent =
-        card?.querySelector(".note-title")?.textContent.trim() || notesDef.name;
+        card?.querySelector(".card-head h2")?.textContent.trim() || def.name;
       item.addEventListener("click", () => {
         restoreNote(entry.id);
         addMenu.hidden = true;
@@ -456,7 +465,7 @@
     config.forEach((entry) => {
       if (!isMultiInstance(entry.id)) return;
       if (container.querySelector(`[data-module="${CSS.escape(entry.id)}"]`)) return;
-      const el = window.NotesModule.createCard(entry.id);
+      const el = createCard(entry.id);
       container.insertBefore(el, addTile);
     });
     moduleEls().forEach(setupBlock);

@@ -495,7 +495,8 @@ body.dnd-disabled .module-resize {
 .card-habit,
 .card-news,
 .card-reading-list,
-.card-most-visited {
+.card-most-visited,
+.card-image {
   background: var(--card-bg);
   border: 1px solid var(--border);
 }
@@ -864,6 +865,95 @@ body.dnd-disabled .module-resize {
 .card-head .note-title:hover,
 .card-head .note-title:focus {
   background: rgba(31, 42, 36, 0.06);
+}
+
+/* ---------- Image ---------- */
+.card-image:focus-visible,
+.card-image:focus-within {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+/* 이미지 카드는 다른 카드의 최소 높이(220px)와 여백을 줄여 이미지 위주로 보이게 합니다 */
+.card-image {
+  min-height: 0;
+  padding: 12px 14px 14px;
+}
+
+/* 자동 높이일 때 이미지 전체가 보이도록 본문 높이 제한을 풉니다 */
+.card-image .card-body {
+  flex: 1;
+  max-height: none;
+  gap: 8px;
+}
+
+.card-head .image-title {
+  outline: none;
+  cursor: text;
+  border-radius: 4px;
+  padding: 1px 4px;
+  margin: 0 0 0 -4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-head .image-title:hover,
+.card-head .image-title:focus {
+  background: rgba(31, 42, 36, 0.06);
+}
+
+.image-drop {
+  flex: 1;
+  min-height: 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.image-drop[hidden],
+.image-view[hidden] {
+  display: none;
+}
+
+.image-drop:hover,
+.image-drag-over .image-drop {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.image-drag-over .image-view {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
+
+.image-drop-icon {
+  font-size: 1.3rem;
+}
+
+.image-view {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+}
+
+/* 크기를 지정한 카드에서는 영역 안에 비율을 유지해 맞춥니다 */
+.sized .image-view {
+  flex: 1;
+  min-height: 0;
+  object-fit: contain;
 }
 
 /* ---------- News ---------- */

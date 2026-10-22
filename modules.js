@@ -40,6 +40,13 @@ const MODULE_DEFS = {
     desc: "Chrome 읽기 목록의 안 읽은 항목을 보여줍니다",
     icon: "📖",
   },
+  image: {
+    name: "이미지",
+    desc: "이미지를 불러오거나 붙여넣어 띄워둡니다",
+    icon: "🖼️",
+    // 메모처럼 여러 장을 각각의 카드로 추가할 수 있습니다.
+    multi: true,
+  },
 };
 
 const DEFAULT_MODULE_CONFIG = [
