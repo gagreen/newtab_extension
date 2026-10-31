@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "나만의 시작 페이지",
   "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp9pJJdudlg7AOl1QzLbo0PSxjaXWH8hz9Oh046QZumiUX1kPvBod7AP8Z+yFn9GqB6xcSCR9C3QhGJCH1xeDoaCgkM9NFA3kfVz94rpWBPi96tLcZg0sbwKmnPqPUsy0JHYXXJwcEoK8GyUpMvgo4bfZUtQdJXXDTJP0kGNOJvhuDpO0Ei3BQoVlMj/uFufk8EtJgC37Y6ljE9zEnH0gIifLVzZcKatPkee5u9fJ9oDKWCPXy8jn43e6CTOz594Kb+wNNF7diqXJx0ocybTMXKJpZ0teQ/SLTlbk/gg3nCN71y7BzLblgX5YLgRxoIXXxTBBlSv9wHMxsTj2CJQelwIDAQAB",
   "description": "검색, 바로가기, 할 일, 메모, 뉴스를 한 화면에 모은 새 탭 페이지",
   "chrome_url_overrides": {
     "newtab": "newtab.html"

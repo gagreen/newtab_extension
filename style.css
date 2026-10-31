@@ -46,6 +46,8 @@ body {
 
 /* ---------- Drag & drop toggle ---------- */
 .page-toolbar {
+  display: flex;
+  gap: 12px;
   position: fixed;
   left: 20px;
   bottom: 16px;
