@@ -30,3 +30,30 @@
     applyBodyClass(enabled);
   })();
 })();
+
+// 기기 간 동기화 켜기·끄기 (storage.js의 SYNC_ENABLED_KEY, 기기별 설정)
+(function () {
+  const input = document.getElementById("sync-toggle-input");
+  const consent = document.getElementById("sync-consent-modal");
+
+  // 켤 때 받아오기/올리기는 storage.js가 페이지 로드 시 하므로 새로고침합니다.
+  input.addEventListener("change", async () => {
+    if (await Store.set(SYNC_ENABLED_KEY, input.checked)) location.reload();
+    else input.checked = !input.checked;
+  });
+
+  // 처음 한 번만 묻습니다. "사용 안 함"도 답으로 저장해 다시 묻지 않습니다.
+  document.getElementById("sync-consent-accept").addEventListener("click", async () => {
+    if (await Store.set(SYNC_ENABLED_KEY, true)) location.reload();
+  });
+  document.getElementById("sync-consent-decline").addEventListener("click", async () => {
+    await Store.set(SYNC_ENABLED_KEY, false);
+    consent.hidden = true;
+  });
+
+  (async function init() {
+    const enabled = await Store.get(SYNC_ENABLED_KEY, null);
+    input.checked = enabled === true;
+    consent.hidden = enabled !== null;
+  })();
+})();

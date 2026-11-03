@@ -52,8 +52,17 @@
       });
     }
 
-    // Tab/Shift+Tab 들여쓰기: 선택 영역이 여러 줄에 걸치면 각 줄 앞에 스페이스 4칸을
-    // 추가/제거합니다. 선택이 없거나 한 줄 안에서만 있으면(기존 동작) 그대로 둡니다.
+    // execCommand로 바꿔야 브라우저 undo/redo 스택(Ctrl+Z)에 기록됩니다. 실패하면 setRangeText로 폴백.
+    function replaceRange(start, end, text) {
+      area.focus();
+      area.setSelectionRange(start, end);
+      if (document.execCommand("insertText", false, text)) return;
+      area.setRangeText(text, start, end, "end");
+      area.dispatchEvent(new Event("input"));
+    }
+
+    // Tab/Shift+Tab 들여쓰기: 선택된 영역이 걸친 각 줄(한 줄의 일부만 선택해도 해당 줄) 앞에
+    // 스페이스 4칸을 추가/제거합니다. 선택이 없으면 Tab은 커서 위치에 4칸을 삽입합니다.
     function indentLines(outdent) {
       const { value, selectionStart, selectionEnd } = area;
       const lineStart = value.lastIndexOf("\n", selectionStart - 1) + 1;
@@ -76,11 +85,10 @@
         });
 
       const replacement = newLines.join("\n");
-      area.setRangeText(replacement, lineStart, lineEnd, "preserve");
+      replaceRange(lineStart, lineEnd, replacement);
       const totalDelta = replacement.length - (lineEnd - lineStart);
       area.selectionStart = Math.max(lineStart, selectionStart + firstDelta);
       area.selectionEnd = selectionEnd + totalDelta;
-      area.dispatchEvent(new Event("input"));
     }
 
     area.addEventListener("keydown", (e) => {
@@ -90,16 +98,11 @@
         indentLines(true);
         return;
       }
-      const isMultiLine = area.value
-        .slice(area.selectionStart, area.selectionEnd)
-        .includes("\n");
-      if (isMultiLine) {
+      if (area.selectionStart !== area.selectionEnd) {
         indentLines(false);
         return;
       }
-      const { selectionStart: s, selectionEnd: en } = area;
-      area.setRangeText("    ", s, en, "end");
-      area.dispatchEvent(new Event("input"));
+      replaceRange(area.selectionStart, area.selectionEnd, "    ");
     });
 
     area.addEventListener("input", () => {
@@ -111,6 +114,17 @@
           ? "저장됨"
           : "저장 실패 · 새로고침 후 다시 시도하세요";
       }, 500);
+    });
+
+    // Ctrl/Cmd+S: 디바운스를 기다리지 않고 즉시 저장. 한글 입력 상태에서도 잡히도록 e.code를 봅니다.
+    el.addEventListener("keydown", async (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.code !== "KeyS") return;
+      e.preventDefault();
+      clearTimeout(saveTimer);
+      const ok = await save();
+      statusEl.textContent = ok
+        ? "저장됨"
+        : "저장 실패 · 새로고침 후 다시 시도하세요";
     });
 
     titleEl.addEventListener("keydown", (e) => {

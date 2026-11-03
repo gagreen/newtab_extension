@@ -111,13 +111,13 @@
     );
   }
 
-  function renderItems(items) {
+  function renderItems(items, count = MAX_ITEMS) {
     listEl.innerHTML = "";
     if (!items.length) {
       listEl.innerHTML = '<li class="news-error">표시할 뉴스가 없습니다.</li>';
       return;
     }
-    items.slice(0, MAX_ITEMS).forEach((item) => {
+    items.slice(0, count).forEach((item) => {
       const li = document.createElement("li");
 
       if (item.sourceUrl) {
@@ -144,6 +144,21 @@
       li.appendChild(a);
       listEl.appendChild(li);
     });
+
+    if (items.length > count) {
+      const li = document.createElement("li");
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "news-more";
+      more.textContent = `더보기 (${items.length - count})`;
+      more.addEventListener("click", () => {
+        const scroll = listEl.scrollTop;
+        renderItems(items, count + MAX_ITEMS);
+        listEl.scrollTop = scroll;
+      });
+      li.appendChild(more);
+      listEl.appendChild(li);
+    }
   }
 
   function parseFeed(xmlText, topicId) {
@@ -187,7 +202,8 @@
     return parseFeed(text, topicId);
   }
 
-  async function fetchFeed() {
+  // random: 새로고침 버튼용 — 기사 순서를 무작위로 섞어 매번 다른 기사가 먼저 보이게 합니다.
+  async function fetchFeed(random = false) {
     renderLoading();
     const topics = selectedTopics;
     try {
@@ -198,6 +214,12 @@
       let items = fulfilled.flatMap((r) => r.value);
       items.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
       items = dedupe(items);
+      if (random) {
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+      }
 
       renderItems(items);
       await Store.set(cacheKey(topics), { items, fetchedAt: Date.now() });
@@ -580,7 +602,7 @@
     if (!summarizeBtn.hidden) summarizeNews();
   });
 
-  refreshBtn.addEventListener("click", fetchFeed);
+  refreshBtn.addEventListener("click", () => fetchFeed(true));
 
   (async function init() {
     selectedTopics = await Store.get(PREF_KEY, ["ALL"]);

@@ -62,6 +62,7 @@
       img.hidden = !dataUrl;
       dropEl.hidden = !!dataUrl;
       downloadBtn.hidden = !dataUrl;
+      el.classList.toggle("has-image", !!dataUrl);
       if (dataUrl) img.src = dataUrl;
       img.alt = titleEl.textContent;
     }
@@ -134,6 +135,13 @@
       a.href = dataUrl;
       a.download = `${titleEl.textContent.trim() || TITLE_DEFAULT}.${ext}`;
       a.click();
+    });
+
+    // Ctrl/Cmd+S: 이미지 파일 다운로드. 한글 입력 상태에서도 잡히도록 e.code를 봅니다.
+    el.addEventListener("keydown", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.code !== "KeyS") return;
+      e.preventDefault();
+      if (dataUrl) downloadBtn.click();
     });
 
     titleEl.addEventListener("keydown", (e) => {

@@ -21,6 +21,13 @@
           ></span>
           <span class="dnd-toggle-text">설정</span>
         </label>
+        <label class="dnd-toggle" title="다른 기기와 동기화 켜기·끄기 (이미지·API 키는 동기화하지 않음)">
+          <input type="checkbox" id="sync-toggle-input" />
+          <span class="dnd-toggle-track"
+            ><span class="dnd-toggle-thumb"></span
+          ></span>
+          <span class="dnd-toggle-text">동기화</span>
+        </label>
       </div>
 
       <section class="modules" id="modules">
@@ -284,6 +291,31 @@
           <button type="submit">저장</button>
         </div>
       </form>
+    </div>
+
+    <div class="shortcut-modal" id="sync-consent-modal" hidden>
+      <div
+        class="shortcut-form"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sync-consent-title"
+      >
+        <h3 id="sync-consent-title">다른 기기와 동기화할까요?</h3>
+        <p class="ai-key-desc">
+          화면 구성(카드 순서·크기), 바로가기, 할 일, 습관, 메모, 뉴스 주제를 Google 계정의
+          Chrome 동기화에 저장해 같은 계정으로 로그인한 다른 Chrome에서도 씁니다.
+          Chrome 설정의 동기화 항목에서 "확장 프로그램"이 켜져 있어야 합니다.
+        </p>
+        <p class="ai-key-desc">
+          이미지와 AI API 키는 올리지 않고 이 기기에만 둡니다. 나중에 왼쪽 아래 "동기화"
+          스위치로 언제든 바꿀 수 있습니다.
+        </p>
+        <div class="shortcut-form-actions">
+          <button type="button" id="sync-consent-decline">사용 안 함</button>
+          <!-- 폼 밖이라 제출 동작은 없고, 기본 버튼 스타일([type=submit])만 씁니다 -->
+          <button type="submit" id="sync-consent-accept">동기화 켜기</button>
+        </div>
+      </div>
     </div>
 
     <div class="shortcut-modal" id="habit-modal" hidden>
